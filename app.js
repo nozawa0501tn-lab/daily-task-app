@@ -260,7 +260,7 @@ import {
     };
     return tasks
       .map((t, i) => ({ t, i, r: rank(t) }))
-      .sort((a, b) => a.r - b.r || a.i - b.i)
+      .sort((a, b) => a.r - b.r || (a.t.time || "99:99").localeCompare(b.t.time || "99:99") || a.i - b.i)
       .map((x) => x.t);
   }
 
@@ -364,7 +364,7 @@ import {
 
     const name = document.createElement("span");
     name.className = "task-name";
-    name.textContent = task.name;
+    name.textContent = (task.time ? task.time + " " : "") + task.name;
     li.appendChild(name);
 
     const chip = document.createElement("span");
@@ -513,6 +513,7 @@ import {
     e.preventDefault();
     const name = document.getElementById("taskName").value.trim();
     const label = document.getElementById("taskLabel").value.trim();
+    const time = document.getElementById("taskTime").value || "";
     const selectedType = taskForm.querySelector('input[name="taskType"]:checked').value;
     // 「当日」は今日の日付を持つ単体タスクとして登録する(未完了なら翌日以降に持ち越し)
     const type = selectedType === "today" ? "date" : selectedType;
@@ -551,7 +552,7 @@ import {
 
     if (editingTaskId) {
       const task = state.tasks.find((t) => t.id === editingTaskId);
-      Object.assign(task, { name, label, type, days, date });
+      Object.assign(task, { name, label, time, type, days, date });
       if (type === "interval") Object.assign(task, { intervalWeeks, intervalUnit, dueDate });
       editingTaskId = null;
     } else {
@@ -559,6 +560,7 @@ import {
         id: uid(),
         name,
         label,
+        time,
         type,
         days,
         date,
@@ -596,6 +598,7 @@ import {
     editingTaskId = taskId;
     document.getElementById("taskName").value = task.name;
     document.getElementById("taskLabel").value = task.label;
+    document.getElementById("taskTime").value = task.time || "";
     taskForm.querySelector(`input[name="taskType"][value="${task.type}"]`).checked = true;
     updateFormVisibility();
     weekdayPicker.querySelectorAll('input[type="checkbox"]').forEach((c) => {
@@ -629,7 +632,7 @@ import {
 
       const name = document.createElement("span");
       name.className = "task-name";
-      name.textContent = task.name;
+      name.textContent = (task.time ? task.time + " " : "") + task.name;
       li.appendChild(name);
 
       const chip = document.createElement("span");
